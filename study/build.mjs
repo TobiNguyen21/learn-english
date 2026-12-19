@@ -19,6 +19,7 @@ const files = readdirSync(vocabDir)
 
 const sets = [];
 let totalWords = 0;
+let warnings = 0;
 
 for (const file of files) {
   const text = readFileSync(join(vocabDir, file), 'utf8').replace(/\r\n/g, '\n');
@@ -44,6 +45,13 @@ for (const file of files) {
     });
   }
   totalWords += words.length;
+  // Kiểm tra: số từ ghi ở đầu file phải khớp số dòng trong bảng
+  const declared = +((text.match(/Số từ:\*\*\s*(\d+)/) || [, ''])[1] || 0);
+  if (declared && declared !== words.length) {
+    console.warn(`CẢNH BÁO ${file}: đầu file ghi ${declared} từ nhưng bảng có ${words.length} dòng`);
+    warnings++;
+  }
+  if (!id) { console.warn(`CẢNH BÁO ${file}: thiếu dòng "set id \`...\`"`); warnings++; }
   sets.push({ f: file.replace(/\.md$/, ''), t: title, id, g: group, words });
 }
 
@@ -56,3 +64,8 @@ const html = template
   .replace('__BUILT__', () => stamp);
 writeFileSync(join(here, 'index.html'), html, 'utf8');
 console.log(`Đã dựng study/index.html: ${sets.length} bộ, ${totalWords} từ/cụm.`);
+for (const g of ['Bộ tự tạo', 'TOEIC']) {
+  const gs = sets.filter((s) => s.g === g);
+  console.log(`  ${g}: ${gs.length} bộ, ${gs.reduce((n, s) => n + s.words.length, 0)} từ/cụm`);
+}
+if (warnings) { console.error(`Có ${warnings} cảnh báo, hãy sửa trước khi push.`); process.exitCode = 1; }

@@ -29,7 +29,8 @@ ENGLISH/
 │  ├─ index.html                 # trang web tĩnh tự học (mở thẳng bằng trình duyệt, chạy offline)
 │  ├─ template.html              # giao diện + logic (sửa file này khi muốn đổi trang)
 │  └─ build.mjs                  # đọc vocabulary/*.md, nhúng dữ liệu vào template → index.html
-└─ .claude/skills/english-teacher/SKILL.md   # skill /english-teacher
+├─ .claude/skills/english-teacher/SKILL.md   # skill /english-teacher (kiểm tra từ)
+└─ .claude/skills/add-vocab/SKILL.md         # skill /add-vocab (đọc OpenQuiz, thêm bộ mới, dựng trang, push, deploy)
 ```
 
 ## Nguồn dữ liệu và quy ước
@@ -41,6 +42,9 @@ ENGLISH/
 - Ô trống hoặc "(chưa có ví dụ)" nghĩa là OpenQuiz không có dữ liệu. Giáo viên có thể tự bổ sung ví dụ khi dạy nhưng **không sửa file từ vựng** nếu người học chưa đồng ý.
 
 ## Cách cập nhật kho từ
+
+- **Cách nhanh:** gõ `/add-vocab` (kèm tên bộ, link hoặc set id nếu muốn). Skill đọc OpenQuiz, thêm/cập nhật file trong `vocabulary/`, sửa INDEX, dựng lại trang, commit, push `main` và theo dõi GitHub Pages deploy. Chi tiết ở [.claude/skills/add-vocab/SKILL.md](.claude/skills/add-vocab/SKILL.md).
+- Các ghi chú dưới đây là quy ước mà skill tuân theo, cũng dùng khi làm tay.
 
 - Trang "Bộ từ đang học" của OpenQuiz chỉ hiện 20 bộ đầu; phải bấm nút **"Tải thêm"** ở cuối trang mới thấy hết. Khi chép lại, luôn bấm cho đến khi nút biến mất.
 - Người học thêm hoặc đổi bộ từ trên OpenQuiz thì cần chép lại: mở bộ đó, cập nhật file markdown tương ứng, sửa số lượng trong `INDEX.md` và dòng "Cấu trúc thư mục" ở trên.
