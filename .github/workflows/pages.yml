@@ -1,3 +1,4 @@
+# Deploy trang study/ lên GitHub Pages (Settings → Pages → Source: GitHub Actions)
 name: Deploy study page to GitHub Pages
 
 on:
