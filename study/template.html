@@ -490,8 +490,9 @@ function modeFlash(p, v) {
     $('#say').onclick = () => speak(w.w);
     $('#prev').onclick = () => { if (i > 0) go(-1, 'out-right'); else nudge($('#card')); };
     $('#next').onclick = () => go(1, 'out-left');
-    $('#yes').onclick = () => go(1, 'out-yes', () => { mark(w, true); known++; });
-    $('#no').onclick = () => go(1, 'out-no', () => { mark(w, false); again++; });
+    // Đã nhớ / Chưa nhớ: đọc to từ đó rồi chuyển thẻ
+    $('#yes').onclick = () => { if (!busy) speak(w.w); go(1, 'out-yes', () => { mark(w, true); known++; }); };
+    $('#no').onclick = () => { if (!busy) speak(w.w); go(1, 'out-no', () => { mark(w, false); again++; }); };
     $('#shuf').onclick = () => { deck = shuffle(p); i = 0; flipped = false; enter = 'in-right'; render(); };
     $('#dir').onclick = (e) => { const b = e.target.closest('button'); if (b) { dir = b.dataset.d; flipped = false; render(); } };
   }
