@@ -23,9 +23,27 @@ html,body{margin:0}
 body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.app{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
-@media (max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;max-height:none}}
-.side{background:var(--panel);border-right:1px solid var(--line);padding:18px;position:sticky;top:0;height:100vh;overflow:auto}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain}
+/* Máy tính: thanh bên thu gọn được */
+body.side-closed .app{grid-template-columns:minmax(0,1fr)}
+body.side-closed .side{display:none}
+.side-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 11px;font-size:14px;font-weight:600}
+.side-toggle .ico{font-size:16px;line-height:1}
+.side-close{border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 10px;line-height:1}
+.backdrop{display:none}
+/* Điện thoại / máy tính bảng: thanh bên trượt từ trái */
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(86vw,340px);height:100%;transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow);display:block}
+  body.side-open .side{transform:none}
+  body.side-closed .side{display:block}
+  .backdrop{display:block;position:fixed;inset:0;z-index:30;background:rgba(10,14,20,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.side-open .backdrop{opacity:1;pointer-events:auto}
+  body.side-open{overflow:hidden}
+}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .brand h1{font-size:18px;margin:0}
 .brand small{color:var(--muted);display:block;font-size:12px;font-weight:400}
@@ -43,7 +61,7 @@ input[type=search],input[type=text]{width:100%;padding:9px 11px;border:1px solid
 .set:hover{background:var(--bg)}
 .set input{accent-color:var(--accent)}
 .set .n{margin-left:auto;color:var(--muted);font-size:12px}
-.main{padding:22px clamp(14px,3vw,36px) 60px;max-width:1000px;width:100%}
+.main{padding:22px clamp(14px,3vw,36px) 60px;max-width:1000px;width:100%;margin-inline:auto}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
@@ -104,14 +122,60 @@ td.ipa{color:var(--muted);white-space:nowrap}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .foot{margin-top:30px;color:var(--muted);font-size:12px}
+.topbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.set{min-height:36px}
+.btn,.tab,.opt,.seg button{touch-action:manipulation}
+.only-sm{display:none}
+@media (max-width:640px){.only-sm{display:block;margin-top:3px;font-weight:400}}
+
+/* ---------- Điện thoại ---------- */
+@media (max-width:640px){
+  .main{padding:12px 12px calc(28px + env(safe-area-inset-bottom))}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg);margin:-12px -12px 12px;padding:10px 12px 8px;border-bottom:1px solid var(--line);gap:8px}
+  .topbar-left{flex-wrap:nowrap;width:100%}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:7px 13px;font-size:13px;white-space:nowrap;flex:none}
+  .side-toggle .lbl{display:none}
+  .pool{font-size:12px;width:100%}
+  .flash{min-height:240px;padding:20px 16px;border-radius:18px}
+  .flash .ipa{font-size:16px}
+  .flash .ex{font-size:15px}
+  .row{gap:8px}
+  .btn{padding:10px 12px;font-size:14px}
+  .flash-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .flash-nav .btn{width:100%}
+  .flash-nav #prev,.flash-nav #next{order:3}
+  .flash-nav #say{grid-column:1 / -1;order:-1}
+  .toolbar .seg{min-width:0!important;flex:1}
+  .q{padding:16px;border-radius:12px}
+  .q .prompt{font-size:clamp(22px,7vw,30px);word-break:break-word}
+  .opt{padding:12px 13px;font-size:15px}
+  .opt kbd{display:none}
+  .answer{flex-direction:column}
+  .answer input{font-size:18px}
+  .answer .btn{width:100%}
+  .fb{font-size:14px}
+  .fb + .row .btn{flex:1}
+  .summary .score{font-size:44px}
+  .seg button{padding:8px 4px}
+  .hide-sm{display:none}
+  th,td{padding:9px 10px}
+  td.w{white-space:normal}
+  .foot .keys{display:none}
+}
+@media (hover:none){.set:hover{background:transparent}}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="side">
+  <aside class="side" id="side">
     <div class="brand">
-      <h1>Tự học từ vựng<small>Dựng ngày 2026-12-19 từ kho markdown</small></h1>
-      <button class="icon-btn" id="theme" title="Đổi giao diện sáng/tối">◐</button>
+      <h1>Tự học từ vựng<small>Dựng ngày 2026-12-20 từ kho markdown</small></h1>
+      <span style="display:flex;gap:6px">
+        <button class="icon-btn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>
+        <button class="side-close" id="sideClose" title="Đóng thanh bên" aria-label="Đóng thanh bên">✕</button>
+      </span>
     </div>
     <div class="field">
       <label>Tìm từ</label>
@@ -132,18 +196,23 @@ td.ipa{color:var(--muted);white-space:nowrap}
     </div>
   </aside>
 
+  <div class="backdrop" id="backdrop"></div>
+
   <main class="main">
     <div class="topbar">
+      <div class="topbar-left">
+      <button class="side-toggle" id="sideToggle" aria-controls="side" aria-expanded="true" title="Đóng/mở thanh bên"><span class="ico">☰</span><span class="lbl">Bộ từ</span></button>
       <div class="tabs" id="tabs">
         <button class="tab on" data-m="flash">Flashcard</button>
         <button class="tab" data-m="choice">Trắc nghiệm</button>
         <button class="tab" data-m="type">Gõ từ</button>
         <button class="tab" data-m="list">Danh sách</button>
       </div>
+      </div>
       <div class="pool" id="pool"></div>
     </div>
     <div id="view"></div>
-    <div class="foot">Tiến độ lưu trong trình duyệt (localStorage), không gửi đi đâu. Phím tắt: Flashcard dùng ← → và Space; Trắc nghiệm dùng 1-4 và Enter; Gõ từ dùng Enter.</div>
+    <div class="foot">Tiến độ lưu trong trình duyệt (localStorage), không gửi đi đâu.<span class="keys"> Phím tắt: Flashcard dùng ← → và Space; Trắc nghiệm dùng 1-4 và Enter; Gõ từ dùng Enter; phím B đóng/mở thanh bên.</span></div>
   </main>
 </div>
 
@@ -230,6 +299,43 @@ $('#reset').addEventListener('click', () => {
   document.documentElement.dataset.theme = t;
 })();
 
+/* ---------- thanh bên đóng/mở ---------- */
+const mqMobile = matchMedia('(max-width:900px)');
+function sideIsOpen() {
+  return mqMobile.matches ? document.body.classList.contains('side-open') : !document.body.classList.contains('side-closed');
+}
+function setSide(open, remember = true) {
+  const b = document.body;
+  if (mqMobile.matches) { b.classList.toggle('side-open', open); }
+  else { b.classList.toggle('side-closed', !open); if (remember) try { localStorage.setItem(STORE + '-side', open ? '1' : '0'); } catch (e) {} }
+  $('#sideToggle').setAttribute('aria-expanded', String(open));
+}
+function initSide() {
+  let saved = null; try { saved = localStorage.getItem(STORE + '-side'); } catch (e) {}
+  document.body.classList.toggle('side-closed', saved === '0');
+  document.body.classList.remove('side-open'); // điện thoại: mặc định đóng
+  $('#sideToggle').setAttribute('aria-expanded', String(sideIsOpen()));
+}
+$('#sideToggle').addEventListener('click', () => setSide(!sideIsOpen()));
+$('#sideClose').addEventListener('click', () => setSide(false));
+$('#backdrop').addEventListener('click', () => setSide(false));
+mqMobile.addEventListener('change', initSide);
+document.addEventListener('keydown', (e) => {
+  if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'b' || e.key === 'B') { e.preventDefault(); setSide(!sideIsOpen()); }
+  else if (e.key === 'Escape' && mqMobile.matches && sideIsOpen()) setSide(false);
+});
+// vuốt sang trái để đóng thanh bên trên điện thoại
+(function swipeClose() {
+  let x0 = null, y0 = null;
+  const side = $('#side');
+  side.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  side.addEventListener('touchend', (e) => {
+    if (x0 === null) return; const t = e.changedTouches[0];
+    if (x0 - t.clientX > 60 && Math.abs(t.clientY - y0) < 50) setSide(false); x0 = null;
+  }, { passive: true });
+})();
+
 function renderPool() {
   const p = pool();
   const weak = ALL.filter(isWeak).length;
@@ -265,7 +371,7 @@ function modeFlash(p, v) {
       return;
     }
     const front = dir === 'en'
-      ? `<div class="tag">${esc(w.set)}</div><div class="big">${esc(w.w)}</div>${w.i ? `<div class="ipa">${esc(w.i)}</div>` : ''}${w.p ? `<span class="pos">${esc(w.p)}</span>` : ''}<div class="hint">Bấm hoặc Space để lật</div>`
+      ? `<div class="tag">${esc(w.set)}</div><div class="big">${esc(w.w)}</div>${w.i ? `<div class="ipa">${esc(w.i)}</div>` : ''}${w.p ? `<span class="pos">${esc(w.p)}</span>` : ''}<div class="hint">${matchMedia('(hover:none)').matches ? 'Chạm vào thẻ để lật' : 'Bấm hoặc Space để lật'}</div>`
       : `<div class="tag">${esc(w.set)}</div><div class="meaning">${esc(w.m)}</div>${w.p ? `<span class="pos">${esc(w.p)}</span>` : ''}<div class="hint">Nghĩ từ tiếng Anh, rồi bấm để lật</div>`;
     const back = dir === 'en'
       ? `<div class="tag">${esc(w.w)} ${w.i ? '· ' + esc(w.i) : ''}</div><div class="meaning">${esc(w.m)}</div>${w.s ? `<div class="syn">≈ ${esc(w.s)}</div>` : ''}${w.e ? `<div class="ex">“${esc(w.e)}”</div>` : ''}`
@@ -278,7 +384,7 @@ function modeFlash(p, v) {
       </div>
       <div class="progress"><i style="width:${(i / deck.length) * 100}%"></i></div>
       <div class="card-wrap"><div class="flash" id="card">${flipped ? back : front}</div></div>
-      <div class="row">
+      <div class="row flash-nav">
         <button class="btn" id="prev">← Trước</button>
         <button class="btn" id="say">🔊 Đọc</button>
         <button class="btn bad" id="no">Chưa nhớ</button>
@@ -462,8 +568,8 @@ function modeList(p, v) {
     if (sort === 'az') rows.sort((a, b) => a.w.localeCompare(b.w));
     v.innerHTML = `<div class="toolbar"><span class="small">${rows.length} từ</span>
       <select id="sort"><option value="set" ${sort === 'set' ? 'selected' : ''}>Theo bộ từ</option><option value="az" ${sort === 'az' ? 'selected' : ''}>A → Z</option></select></div>
-      <div class="table-wrap"><table><thead><tr><th></th><th>Từ</th><th>Phiên âm</th><th>Loại</th><th>Nghĩa</th><th>Đồng nghĩa</th><th>Ví dụ</th><th>Bộ</th></tr></thead><tbody>
-      ${rows.map((w, k) => `<tr data-k="${k}"><td><span class="dot ${isWeak(w) ? 'x' : w.d ? '' : 'l'}" title="${isWeak(w) ? 'Hay sai' : w.d ? 'Đã thành thạo' : 'Chưa thành thạo'}"></span></td><td class="w">${esc(w.w)} <button class="icon-btn" data-say="${k}" style="padding:0 6px">🔊</button></td><td class="ipa">${esc(w.i)}</td><td>${esc(w.p)}</td><td>${esc(w.m)}</td><td>${esc(w.s)}</td><td><i>${esc(w.e)}</i></td><td class="small">${esc(w.set)}</td></tr>`).join('')}
+      <div class="table-wrap"><table><thead><tr><th></th><th>Từ</th><th class="hide-sm">Phiên âm</th><th class="hide-sm">Loại</th><th>Nghĩa</th><th class="hide-sm">Đồng nghĩa</th><th class="hide-sm">Ví dụ</th><th class="hide-sm">Bộ</th></tr></thead><tbody>
+      ${rows.map((w, k) => `<tr data-k="${k}"><td><span class="dot ${isWeak(w) ? 'x' : w.d ? '' : 'l'}" title="${isWeak(w) ? 'Hay sai' : w.d ? 'Đã thành thạo' : 'Chưa thành thạo'}"></span></td><td class="w">${esc(w.w)} <button class="icon-btn" data-say="${k}" style="padding:0 6px" aria-label="Đọc ${esc(w.w)}">🔊</button><div class="only-sm small">${esc(w.i)}${w.p ? ' · ' + esc(w.p) : ''}</div></td><td class="ipa hide-sm">${esc(w.i)}</td><td class="hide-sm">${esc(w.p)}</td><td>${esc(w.m)}${w.e ? `<div class="only-sm small"><i>${esc(w.e)}</i></div>` : ''}</td><td class="hide-sm">${esc(w.s)}</td><td class="hide-sm"><i>${esc(w.e)}</i></td><td class="small hide-sm">${esc(w.set)}</td></tr>`).join('')}
       </tbody></table></div>
       <div class="small" style="margin-top:8px"><span class="dot"></span> thành thạo &nbsp; <span class="dot l"></span> chưa thành thạo &nbsp; <span class="dot x"></span> hay sai</div>`;
     $('#sort').onchange = (e) => { sort = e.target.value; render(); };
@@ -472,6 +578,7 @@ function modeList(p, v) {
   render();
 }
 
+initSide();
 renderSets();
 restart();
 </script>
