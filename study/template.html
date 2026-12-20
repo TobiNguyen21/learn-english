@@ -68,9 +68,66 @@ input[type=search],input[type=text]{width:100%;padding:9px 11px;border:1px solid
 .tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .pool{color:var(--muted);font-size:14px}
 .pool b{color:var(--ink)}
-.card-wrap{perspective:1200px}
-.flash{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-height:300px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;transition:transform .15s}
-.flash:active{transform:scale(.995)}
+.card-wrap{perspective:1400px}
+.flash{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);min-height:300px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+
+/* ---------- Thẻ lật 3D ---------- */
+.flip{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;transition:transform .23s ease,opacity .23s ease}
+.flip-inner{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--accent-soft),var(--panel) 65%)}
+.flip:hover .face{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.flip:active .flip-inner{scale:.985}
+.flip:focus-visible .face{box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+/* Thẻ rời đi */
+.flip.out-left{transform:translateX(-70px) rotate(-4deg);opacity:0}
+.flip.out-right{transform:translateX(70px) rotate(4deg);opacity:0}
+.flip.out-yes{transform:translateX(120px) rotate(8deg) scale(.96);opacity:0}
+.flip.out-no{transform:translateX(-120px) rotate(-8deg) scale(.96);opacity:0}
+.flip.out-yes .face{border-color:var(--good);box-shadow:0 0 0 3px var(--good-soft),var(--shadow)}
+.flip.out-no .face{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft),var(--shadow)}
+/* Thẻ mới vào */
+.flip.in-right{animation:cardInR .32s cubic-bezier(.2,.9,.3,1.15)}
+.flip.in-left{animation:cardInL .32s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes cardInR{from{transform:translateX(60px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes cardInL{from{transform:translateX(-60px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Nút bấm ---------- */
+.btn,.tab,.opt,.seg button,.side-toggle,.icon-btn,.side-close{position:relative;overflow:hidden;transition:transform .12s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease;-webkit-tap-highlight-color:transparent}
+.btn:active:not(:disabled),.tab:active,.seg button:active,.side-toggle:active,.icon-btn:active,.side-close:active{transform:scale(.94)}
+.opt:active:not(:disabled){transform:scale(.985)}
+@media (hover:hover){
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,24,40,.12)}
+  .btn:active:not(:disabled){transform:translateY(0) scale(.95);box-shadow:none}
+  .tab:hover:not(.on){border-color:var(--accent);color:var(--accent)}
+  .opt:hover:not(:disabled){transform:translateX(3px)}
+}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.tab.on{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+
+/* ---------- Phản hồi đúng / sai ---------- */
+.fx-pop{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+.fx-shake{animation:shake .42s ease}
+.fx-nudge{animation:nudge .35s ease}
+.fx-in{animation:fadeUp .25s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(10px)}60%{transform:translateX(-4px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb{animation:fadeUp .25s ease}
+.answer input{transition:border-color .2s,box-shadow .2s}
+.answer input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.answer input.ok{border-color:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.answer input.no{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.summary .score{animation:pop .5s cubic-bezier(.2,1.6,.4,1) .1s both}
+.set input{transition:transform .15s}
+.set:active input{transform:scale(.85)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .flip-inner{transition:none}
+}
 .flash .tag{font-size:12px;color:var(--muted);margin-bottom:10px}
 .flash .big{font-size:clamp(28px,5vw,44px);font-weight:700;line-height:1.2;word-break:break-word}
 .flash .ipa{color:var(--muted);margin-top:8px;font-size:18px}
@@ -228,6 +285,30 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function speak(t) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
 }
+/* ---------- hiệu ứng ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Chạy lại một animation CSS trên phần tử (rung khi sai, nảy khi đúng...)
+function fx(el, cls) {
+  if (!el || REDUCED) return;
+  el.classList.remove(cls, 'in-left', 'in-right'); void el.offsetWidth; el.classList.add(cls);
+  const done = (e) => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', done); };
+  el.addEventListener('animationend', done);
+}
+const nudge = (el) => fx(el, 'fx-nudge');
+// Gợn sóng tại chỗ nhấn trên các nút
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.btn,.tab,.opt,.seg button,.side-toggle,.icon-btn,.side-close');
+  if (!b || b.disabled || REDUCED) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+  const s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 600);
+});
+// Rung nhẹ trên điện thoại (nếu máy hỗ trợ)
+const buzz = (ms) => { try { if (!REDUCED && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+
 const norm = (s) => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /* ---------- dữ liệu & tiến độ ---------- */
@@ -354,13 +435,23 @@ function restart() {
     return;
   }
   ({ flash: modeFlash, choice: modeChoice, type: modeType, list: modeList }[state.mode])(p, v);
+  fx(v, 'fx-in');
 }
 function onKey(fn) { document.addEventListener('keydown', fn); return () => document.removeEventListener('keydown', fn); }
 const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 
 /* ---------- 1. Flashcard ---------- */
 function modeFlash(p, v) {
-  let deck = shuffle(p), i = 0, flipped = false, dir = 'en', known = 0, again = 0;
+  let deck = shuffle(p), i = 0, flipped = false, dir = 'en', known = 0, again = 0, busy = false, enter = '';
+  // Chuyển thẻ có hiệu ứng: thẻ cũ bay ra (out), thẻ mới trượt vào (enter)
+  function go(step, out, after) {
+    if (busy) return;
+    const card = $('#card');
+    const finish = () => { busy = false; if (after) after(); i += step; flipped = false; enter = step < 0 ? 'in-left' : 'in-right'; render(); };
+    if (!card || REDUCED) { enter = ''; busy = true; return finish(); }
+    busy = true; card.classList.add(out);
+    setTimeout(finish, 230);
+  }
   function render() {
     const w = deck[i];
     if (!w) {
@@ -383,7 +474,9 @@ function modeFlash(p, v) {
         <span class="small" style="margin-left:auto">Thẻ ${i + 1}/${deck.length}</span>
       </div>
       <div class="progress"><i style="width:${(i / deck.length) * 100}%"></i></div>
-      <div class="card-wrap"><div class="flash" id="card">${flipped ? back : front}</div></div>
+      <div class="card-wrap"><div class="flip ${enter} ${flipped ? 'flipped' : ''}" id="card" role="button" tabindex="0" aria-label="Lật thẻ">
+        <div class="flip-inner"><div class="flash face front">${front}</div><div class="flash face back">${back}</div></div>
+      </div></div>
       <div class="row flash-nav">
         <button class="btn" id="prev">← Trước</button>
         <button class="btn" id="say">🔊 Đọc</button>
@@ -391,19 +484,21 @@ function modeFlash(p, v) {
         <button class="btn good" id="yes">Đã nhớ</button>
         <button class="btn" id="next">Sau →</button>
       </div>`;
-    $('#card').onclick = () => { flipped = !flipped; render(); };
+    enter = '';
+    // Lật thẻ: chỉ đổi class, không dựng lại, để CSS chạy hiệu ứng xoay 3D
+    $('#card').onclick = () => { if (busy) return; flipped = !flipped; $('#card').classList.remove('in-left', 'in-right'); $('#card').classList.toggle('flipped', flipped); };
     $('#say').onclick = () => speak(w.w);
-    $('#prev').onclick = () => { if (i > 0) { i--; flipped = false; render(); } };
-    $('#next').onclick = () => { i++; flipped = false; render(); };
-    $('#yes').onclick = () => { mark(w, true); known++; i++; flipped = false; render(); };
-    $('#no').onclick = () => { mark(w, false); again++; i++; flipped = false; render(); };
-    $('#shuf').onclick = () => { deck = shuffle(p); i = 0; flipped = false; render(); };
+    $('#prev').onclick = () => { if (i > 0) go(-1, 'out-right'); else nudge($('#card')); };
+    $('#next').onclick = () => go(1, 'out-left');
+    $('#yes').onclick = () => go(1, 'out-yes', () => { mark(w, true); known++; });
+    $('#no').onclick = () => go(1, 'out-no', () => { mark(w, false); again++; });
+    $('#shuf').onclick = () => { deck = shuffle(p); i = 0; flipped = false; enter = 'in-right'; render(); };
     $('#dir').onclick = (e) => { const b = e.target.closest('button'); if (b) { dir = b.dataset.d; flipped = false; render(); } };
   }
   render();
   cleanup = onKey((e) => {
     if (typing(e) || !$('#card')) return;
-    if (e.key === ' ') { e.preventDefault(); $('#card').click(); }
+    if (e.key === ' ' || (e.key === 'Enter' && e.target === $('#card'))) { e.preventDefault(); $('#card').click(); }
     else if (e.key === 'ArrowRight') $('#next').click();
     else if (e.key === 'ArrowLeft') $('#prev').click();
   });
@@ -457,6 +552,7 @@ function modeChoice(p, v) {
         [...v.querySelectorAll('.opt')].forEach((b) => { b.disabled = true; if (b.dataset.o === correct) b.classList.add('good'); });
         if (!ok) btn.classList.add('bad');
         ok ? score++ : wrong.push(w); mark(w, ok);
+        if (ok) { fx(btn, 'fx-pop'); buzz(15); } else { fx(btn, 'fx-shake'); buzz([30, 40, 30]); }
         $('#fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Chính xác!' : 'Chưa đúng.'}</b> ${esc(w.w)} ${w.i ? esc(w.i) : ''} = ${esc(w.m)}${w.s ? '<div>≈ ' + esc(w.s) + '</div>' : ''}${w.e ? '<div class="ex">“' + esc(w.e) + '”</div>' : ''}</div>
           <div class="row" style="justify-content:flex-end"><button class="btn primary" id="nx">${i + 1 === qs.length ? 'Xem kết quả' : 'Câu tiếp (Enter)'}</button></div>`;
         $('#nx').onclick = () => { i++; ask(); };
@@ -548,7 +644,8 @@ function modeType(p, v) {
         $('#fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Chính xác!' : skipped ? 'Đáp án:' : 'Chưa đúng. Đáp án:'}</b> ${esc(w.w)} ${w.i ? esc(w.i) : ''} = ${esc(w.m)}${w.e ? '<div class="ex">“' + esc(w.e) + '”</div>' : ''}</div>
           <div class="row" style="justify-content:flex-end"><button class="btn" id="say">🔊 Đọc</button><button class="btn primary" id="nx">${i + 1 === qs.length ? 'Xem kết quả' : 'Câu tiếp (Enter)'}</button></div>`;
         $('#say').onclick = () => speak(w.w); $('#nx').onclick = () => { i++; ask(); };
-        if (ok) speak(w.w);
+        if (ok) { speak(w.w); fx(inp, 'fx-pop'); inp.classList.add('ok'); buzz(15); }
+        else if (!skipped) { fx(inp, 'fx-shake'); inp.classList.add('no'); buzz([30, 40, 30]); }
       }
       const check = () => { const a = norm(inp.value); if (!a) return; finish(accept.has(a), false); };
       $('#chk').onclick = check;
